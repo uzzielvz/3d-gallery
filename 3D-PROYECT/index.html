@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometrías 3D - Proyecto Web</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            color: white;
+        }
+        
+        #container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        #info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 100;
+            max-width: 300px;
+        }
+        
+        #info h3 {
+            margin: 0 0 15px 0;
+            color: #4CAF50;
+            font-size: 1.5em;
+        }
+        
+        #info p {
+            margin: 8px 0;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 100;
+            min-width: 280px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        #controls h4 {
+            margin: 0 0 15px 0;
+            color: #4CAF50;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .control-section {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            border-left: 3px solid #4CAF50;
+        }
+        
+        .control-section h5 {
+            margin: 0 0 10px 0;
+            color: #4CAF50;
+            font-size: 14px;
+        }
+        
+        .control-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        
+        .slider-group {
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .slider-value {
+            background: rgba(76, 175, 80, 0.3);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            min-width: 40px;
+            text-align: center;
+        }
+        
+        .select-group {
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        
+        .select-label {
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #4CAF50;
+        }
+        
+        select {
+            width: 100%;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        select:hover {
+            background: rgba(255,255,255,1);
+            transform: translateY(-1px);
+        }
+        
+        select:focus {
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.5);
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        
+        button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+        }
+        
+        button:hover {
+            background: linear-gradient(45deg, #45a049, #4CAF50);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button.active {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.4);
+        }
+        
+        #stats {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 100;
+            font-size: 0.9em;
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 200;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <h3>Cargando Geometrías 3D...</h3>
+            <p>Por favor espera un momento</p>
+        </div>
+    </div>
+    
+    <div id="info">
+        <h3>🎯 Geometrías 3D</h3>
+        <p><strong>Mouse:</strong> Click + arrastrar para rotar</p>
+        <p><strong>Scroll:</strong> Zoom in/out</p>
+        <p><strong>Doble click:</strong> Resetear vista</p>
+        <p><strong>Patrón:</strong> Espiral de adentro hacia afuera</p>
+    </div>
+    
+    <div id="controls">
+        <h4>🎮 Controles</h4>
+        
+        <div class="slider-group">
+            <div class="slider-label">
+                <span>📏 Tamaño</span>
+                <span class="slider-value" id="sizeValue">1.0x</span>
+            </div>
+            <input type="range" id="sizeSlider" min="0.3" max="2.5" step="0.1" value="1.0">
+        </div>
+        
+        <div class="slider-group">
+            <div class="slider-label">
+                <span>⚡ Velocidad</span>
+                <span class="slider-value" id="speedValue">1.0x</span>
+            </div>
+            <input type="range" id="speedSlider" min="0.1" max="3.0" step="0.1" value="1.0">
+        </div>
+        
+        <div class="select-group">
+            <div class="select-label">🔷 Tipo de Geometría</div>
+            <select id="geometrySelect">
+                <option value="tetrahedron">Tetraedro (4 caras)</option>
+                <option value="pyramid">Pirámide (5 caras)</option>
+                <option value="octahedron">Octaedro (8 caras)</option>
+                <option value="cube">Cubo (6 caras)</option>
+                <option value="sphere">Esfera (suave)</option>
+                <option value="cylinder">Cilindro</option>
+                <option value="torus">Toro (donut)</option>
+                <option value="icosahedron">Icosaedro (20 caras)</option>
+            </select>
+        </div>
+        
+        <div class="control-section">
+            <h5>🔄 Rotación</h5>
+            <div class="control-buttons">
+                <button onclick="toggleRotation()" id="rotationBtn">⏸️ Pausar Rotación</button>
+                <button onclick="reverseRotation()" id="reverseBtn">🔄 Invertir</button>
+                <button onclick="toggleRotationAxis()" id="axisBtn">📐 Eje X</button>
+                <button onclick="resetRotation()">🔄 Resetear</button>
+            </div>
+        </div>
+        
+        <div class="control-section">
+            <h5>🚀 Traslación</h5>
+            <div class="control-buttons">
+                <button onclick="toggleTranslation()" id="translationBtn">⏸️ Pausar Movimiento</button>
+                <button onclick="reverseTranslation()" id="reverseTransBtn">🔄 Invertir</button>
+                <button onclick="toggleTranslationAxis()" id="transAxisBtn">📐 Eje Y</button>
+                <button onclick="resetTranslation()">🔄 Resetear</button>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button onclick="toggleAnimation()">⏸️ Pausar/Reanudar Todo</button>
+            <button onclick="resetCamera()">🔄 Resetear Cámara</button>
+            <button onclick="toggleWireframe()">🔲 Modo Wireframe</button>
+        </div>
+    </div>
+    
+    <div id="stats">
+        <div>FPS: <span id="fps">0</span></div>
+        <div>Geometrías: <span id="geometryCount">0</span></div>
+        <div>Estado: <span id="status">Cargando...</span></div>
+    </div>
+
+    <!-- Three.js desde unpkg (más confiable) -->
+    <script src="https://unpkg.com/three@0.157.0/build/three.min.js"></script>
+    <script>
+        // Verificar que Three.js se cargó
+        window.addEventListener('load', function() {
+            if (typeof THREE !== 'undefined') {
+                console.log('Three.js cargado correctamente');
+                updateStatus('Three.js listo');
+                // Inicializar después de 1 segundo
+                setTimeout(() => {
+                    if (typeof init === 'function') {
+                        init();
+                    }
+                }, 1000);
+            } else {
+                console.error('Three.js no se cargó');
+                updateStatus('Error: Three.js no disponible');
+                document.getElementById('loading').innerHTML = `
+                    <h3>❌ Error de Carga</h3>
+                    <p>No se pudo cargar Three.js</p>
+                    <p>Verifica tu conexión a internet</p>
+                    <button onclick="location.reload()">Reintentar</button>
+                `;
+            }
+        });
+        
+        function updateStatus(message) {
+            const statusElement = document.getElementById('status');
+            if (statusElement) {
+                statusElement.textContent = message;
+            }
+        }
+    </script>
+    <script src="script.js"></script>
+</body>
+</html> 
